@@ -1,0 +1,242 @@
+--// SOCIAL & PROFILE CONFIG (FROM SCREENSHOTS)
+local DISCORD_DISPLAY = "! ΣV ✝ SOHAM"
+local DISCORD_HANDLE = "ak1z7 • He/him"
+local DISCORD_BIO = "Ownr? TRIO-AJ,ANVAY • .gg/arSoP"
+local DISCORD_INVITE = "https://discord.gg/T8QrJw7pa"
+local DISCORD_GUNSLOL = "https://guns.lol/akaza11"
+local DISCORD_ORBS = "1020 Orbs"
+
+local YOUTUBE_NAME = "THE SOHAM"
+local YOUTUBE_HANDLE = "@AK4ZA_EDITZ"
+local YOUTUBE_SUBS = "62 subscribers"
+local YOUTUBE_BANNER_TEXT = "AK4ZA EDITZ • UPPERMOON 3"
+
+-- Optional custom Roblox Decal Asset IDs ("rbxassetid://ID").
+-- If left empty, falls back to Akaza Roblox avatar thumbnail.
+local DISCORD_PFP_ASSET = ""
+local YOUTUBE_PFP_ASSET = ""
+
+--// SOCIAL PROFILES BUILDER (DISCORD + YOUTUBE CARDS)
+local function createSocialProfileSection(parentFrame, startY)
+	local container = Instance.new("Frame")
+	container.Name = "SocialProfilesContainer"
+	container.Size = UDim2.new(1, -24, 0, 224)
+	container.Position = UDim2.new(0, 12, 0, startY)
+	container.BackgroundTransparency = 1
+	container.Parent = parentFrame
+
+	-- =========================
+	-- 1. DISCORD PROFILE CARD
+	-- =========================
+	local dcCard = Instance.new("Frame")
+	dcCard.Name = "DiscordProfileCard"
+	dcCard.Size = UDim2.new(1, 0, 0, 108)
+	dcCard.Position = UDim2.new(0, 0, 0, 0)
+	dcCard.BackgroundColor3 = DarkerBg
+	dcCard.BackgroundTransparency = 0.06
+	dcCard.BorderSizePixel = 0
+	dcCard.Parent = container
+	Instance.new("UICorner", dcCard).CornerRadius = UDim.new(0, 12)
+
+	local dcStroke = Instance.new("UIStroke", dcCard)
+	dcStroke.Thickness = 1.6
+	applyRainbowGradient(dcStroke)
+
+	local dcAvatarHolder = Instance.new("Frame")
+	dcAvatarHolder.Size = UDim2.new(0, 58, 0, 58)
+	dcAvatarHolder.Position = UDim2.new(0, 12, 0.5, -29)
+	dcAvatarHolder.BackgroundTransparency = 1
+	dcAvatarHolder.Parent = dcCard
+
+	local dcAvatar = Instance.new("ImageLabel")
+	dcAvatar.Size = UDim2.new(1, 0, 1, 0)
+	dcAvatar.BackgroundColor3 = DarkBg
+	dcAvatar.BorderSizePixel = 0
+	dcAvatar.Image = (DISCORD_PFP_ASSET ~= "" and DISCORD_PFP_ASSET) or getAkazaPfp(Enum.ThumbnailSize.Size150x150)
+	dcAvatar.Parent = dcAvatarHolder
+	applyRgbRedCircle(dcAvatarHolder, dcAvatar)
+
+	local dcTitleLbl = Instance.new("TextLabel")
+	dcTitleLbl.Size = UDim2.new(1, -172, 0, 20)
+	dcTitleLbl.Position = UDim2.new(0, 80, 0, 10)
+	dcTitleLbl.Text = DISCORD_DISPLAY .. " ✓"
+	dcTitleLbl.Font = Enum.Font.GothamBlack
+	dcTitleLbl.TextSize = 13
+	dcTitleLbl.TextColor3 = TextLight
+	dcTitleLbl.TextXAlignment = Enum.TextXAlignment.Left
+	dcTitleLbl.TextTruncate = Enum.TextTruncate.AtEnd
+	dcTitleLbl.BackgroundTransparency = 1
+	dcTitleLbl.Parent = dcCard
+
+	local dcSubLbl = Instance.new("TextLabel")
+	dcSubLbl.Size = UDim2.new(1, -172, 0, 16)
+	dcSubLbl.Position = UDim2.new(0, 80, 0, 30)
+	dcSubLbl.Text = DISCORD_HANDLE .. " • " .. DISCORD_ORBS
+	dcSubLbl.Font = Enum.Font.GothamBold
+	dcSubLbl.TextSize = 10
+	dcSubLbl.TextColor3 = Color3.fromRGB(130, 150, 255)
+	dcSubLbl.TextXAlignment = Enum.TextXAlignment.Left
+	dcSubLbl.TextTruncate = Enum.TextTruncate.AtEnd
+	dcSubLbl.BackgroundTransparency = 1
+	dcSubLbl.Parent = dcCard
+
+	local dcBioLbl = Instance.new("TextLabel")
+	dcBioLbl.Size = UDim2.new(1, -172, 0, 16)
+	dcBioLbl.Position = UDim2.new(0, 80, 0, 48)
+	dcBioLbl.Text = DISCORD_BIO
+	dcBioLbl.Font = Enum.Font.GothamMedium
+	dcBioLbl.TextSize = 10
+	dcBioLbl.TextColor3 = OffText
+	dcBioLbl.TextXAlignment = Enum.TextXAlignment.Left
+	dcBioLbl.TextTruncate = Enum.TextTruncate.AtEnd
+	dcBioLbl.BackgroundTransparency = 1
+	dcBioLbl.Parent = dcCard
+
+	local dcLinkLbl = Instance.new("TextLabel")
+	dcLinkLbl.Size = UDim2.new(1, -172, 0, 16)
+	dcLinkLbl.Position = UDim2.new(0, 80, 0, 66)
+	dcLinkLbl.Text = "discord.gg/T8QrJw7pa • guns.lol/akaza11"
+	dcLinkLbl.Font = Enum.Font.Code
+	dcLinkLbl.TextSize = 9
+	dcLinkLbl.TextColor3 = Color3.fromRGB(110, 185, 255)
+	dcLinkLbl.TextXAlignment = Enum.TextXAlignment.Left
+	dcLinkLbl.TextTruncate = Enum.TextTruncate.AtEnd
+	dcLinkLbl.BackgroundTransparency = 1
+	dcLinkLbl.Parent = dcCard
+
+	local copyInviteBtn = Instance.new("TextButton")
+	copyInviteBtn.Size = UDim2.new(0, 82, 0, 28)
+	copyInviteBtn.Position = UDim2.new(1, -92, 0, 20)
+	copyInviteBtn.Text = "COPY INVITE"
+	copyInviteBtn.Font = Enum.Font.GothamBlack
+	copyInviteBtn.TextSize = 9
+	copyInviteBtn.TextColor3 = TextLight
+	copyInviteBtn.BackgroundColor3 = Color3.fromRGB(88, 101, 242)
+	copyInviteBtn.Parent = dcCard
+	Instance.new("UICorner", copyInviteBtn).CornerRadius = UDim.new(0, 7)
+
+	copyInviteBtn.MouseButton1Click:Connect(function()
+		if setclipboard then
+			setclipboard(DISCORD_INVITE)
+			copyInviteBtn.Text = "COPIED!"
+			task.wait(1.2)
+			if copyInviteBtn and copyInviteBtn.Parent then
+				copyInviteBtn.Text = "COPY INVITE"
+			end
+		end
+	end)
+
+	local copyGunsBtn = Instance.new("TextButton")
+	copyGunsBtn.Size = UDim2.new(0, 82, 0, 26)
+	copyGunsBtn.Position = UDim2.new(1, -92, 0, 56)
+	copyGunsBtn.Text = "GUNS.LOL"
+	copyGunsBtn.Font = Enum.Font.GothamBold
+	copyGunsBtn.TextSize = 9
+	copyGunsBtn.TextColor3 = TextLight
+	copyGunsBtn.BackgroundColor3 = DarkBg
+	copyGunsBtn.Parent = dcCard
+	Instance.new("UICorner", copyGunsBtn).CornerRadius = UDim.new(0, 7)
+
+	local gunsStroke = Instance.new("UIStroke", copyGunsBtn)
+	gunsStroke.Thickness = 1.1
+	gunsStroke.Color = Color3.fromRGB(130, 150, 255)
+
+	copyGunsBtn.MouseButton1Click:Connect(function()
+		if setclipboard then
+			setclipboard(DISCORD_GUNSLOL)
+			copyGunsBtn.Text = "COPIED!"
+			task.wait(1.2)
+			if copyGunsBtn and copyGunsBtn.Parent then
+				copyGunsBtn.Text = "GUNS.LOL"
+			end
+		end
+	end)
+
+	-- =========================
+	-- 2. YOUTUBE PROFILE CARD
+	-- =========================
+	local ytCard = Instance.new("Frame")
+	ytCard.Name = "YouTubeProfileCard"
+	ytCard.Size = UDim2.new(1, 0, 0, 106)
+	ytCard.Position = UDim2.new(0, 0, 0, 118)
+	ytCard.BackgroundColor3 = DarkerBg
+	ytCard.BackgroundTransparency = 0.06
+	ytCard.BorderSizePixel = 0
+	ytCard.Parent = container
+	Instance.new("UICorner", ytCard).CornerRadius = UDim.new(0, 12)
+
+	local ytStroke = Instance.new("UIStroke", ytCard)
+	ytStroke.Thickness = 1.6
+	applyRainbowGradient(ytStroke)
+
+	local ytAvatarHolder = Instance.new("Frame")
+	ytAvatarHolder.Size = UDim2.new(0, 58, 0, 58)
+	ytAvatarHolder.Position = UDim2.new(0, 12, 0.5, -29)
+	ytAvatarHolder.BackgroundTransparency = 1
+	ytAvatarHolder.Parent = ytCard
+
+	local ytAvatar = Instance.new("ImageLabel")
+	ytAvatar.Size = UDim2.new(1, 0, 1, 0)
+	ytAvatar.BackgroundColor3 = DarkBg
+	ytAvatar.BorderSizePixel = 0
+	ytAvatar.Image = (YOUTUBE_PFP_ASSET ~= "" and YOUTUBE_PFP_ASSET) or getAkazaPfp(Enum.ThumbnailSize.Size150x150)
+	ytAvatar.Parent = ytAvatarHolder
+	applyRgbRedCircle(ytAvatarHolder, ytAvatar)
+
+	local ytNameLbl = Instance.new("TextLabel")
+	ytNameLbl.Size = UDim2.new(1, -172, 0, 20)
+	ytNameLbl.Position = UDim2.new(0, 80, 0, 12)
+	ytNameLbl.Text = YOUTUBE_NAME
+	ytNameLbl.Font = Enum.Font.GothamBlack
+	ytNameLbl.TextSize = 14
+	ytNameLbl.TextColor3 = TextLight
+	ytNameLbl.TextXAlignment = Enum.TextXAlignment.Left
+	ytNameLbl.BackgroundTransparency = 1
+	ytNameLbl.Parent = ytCard
+
+	local ytHandleLbl = Instance.new("TextLabel")
+	ytHandleLbl.Size = UDim2.new(1, -172, 0, 18)
+	ytHandleLbl.Position = UDim2.new(0, 80, 0, 34)
+	ytHandleLbl.Text = YOUTUBE_HANDLE .. " • " .. YOUTUBE_SUBS
+	ytHandleLbl.Font = Enum.Font.GothamBold
+	ytHandleLbl.TextSize = 11
+	ytHandleLbl.TextColor3 = OffText
+	ytHandleLbl.TextXAlignment = Enum.TextXAlignment.Left
+	ytHandleLbl.BackgroundTransparency = 1
+	ytHandleLbl.Parent = ytCard
+
+	local ytBannerTag = Instance.new("TextLabel")
+	ytBannerTag.Size = UDim2.new(1, -172, 0, 20)
+	ytBannerTag.Position = UDim2.new(0, 80, 0, 58)
+	ytBannerTag.Text = YOUTUBE_BANNER_TEXT
+	ytBannerTag.Font = Enum.Font.GothamBold
+	ytBannerTag.TextSize = 9
+	ytBannerTag.TextColor3 = Color3.fromRGB(255, 85, 85)
+	ytBannerTag.BackgroundColor3 = Color3.fromRGB(35, 16, 20)
+	ytBannerTag.Parent = ytCard
+	Instance.new("UICorner", ytBannerTag).CornerRadius = UDim.new(0, 6)
+
+	local copyYtBtn = Instance.new("TextButton")
+	copyYtBtn.Size = UDim2.new(0, 82, 0, 32)
+	copyYtBtn.Position = UDim2.new(1, -92, 0.5, -16)
+	copyYtBtn.Text = "COPY @YT"
+	copyYtBtn.Font = Enum.Font.GothamBlack
+	copyYtBtn.TextSize = 9
+	copyYtBtn.TextColor3 = TextLight
+	copyYtBtn.BackgroundColor3 = Color3.fromRGB(210, 35, 45)
+	copyYtBtn.Parent = ytCard
+	Instance.new("UICorner", copyYtBtn).CornerRadius = UDim.new(0, 8)
+
+	copyYtBtn.MouseButton1Click:Connect(function()
+		if setclipboard then
+			setclipboard(YOUTUBE_HANDLE)
+			copyYtBtn.Text = "COPIED!"
+			task.wait(1.2)
+			if copyYtBtn and copyYtBtn.Parent then
+				copyYtBtn.Text = "COPY @YT"
+			end
+		end
+	end)
+
+	return container
+end
