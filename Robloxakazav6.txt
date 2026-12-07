@@ -1,0 +1,594 @@
+--// SERVICES
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local StarterGui = game:GetService("StarterGui")
+
+local plr = Players.LocalPlayer
+
+--// TARGET PFP PROFILE (ARS_AK4ZA / @SOHAM201005)
+local TARGET_USERNAME = "SOHAM201005"
+local TARGET_DISPLAY = "ARS_AK4ZA"
+local TARGET_USER_ID = nil
+
+pcall(function()
+	TARGET_USER_ID = Players:GetUserIdFromNameAsync(TARGET_USERNAME)
+end)
+
+--// YT & DISCORD CREDITS CONFIG (REPLACE "rbxassetid://0" WITH YOUR UPLOADED DECAL/IMAGE IDS)
+local YT_PFP_ASSET_ID = "rbxassetid://0"
+local YT_CHANNEL_NAME = "THE SOHAM"
+local YT_HANDLE = "@AK4ZA_EDITZ"
+local YT_SUBS_TEXT = "62 subscribers"
+
+local DC_PFP_ASSET_ID = "rbxassetid://0"
+local DC_DISPLAY_NAME = "! ΣV ✞ SOHAM"
+local DC_USERNAME = "ak1z7 • He/him"
+local DC_BIO_TEXT = "TRIO-AJ,ANVAY • .gg/aʳSoP\ndiscord.gg/T8QrJw7pa"
+
+--// EXECUTOR-SAFE INTERFACE LAYER
+local pgui = nil
+if gethui then
+	pgui = gethui()
+elseif syn and syn.protect_gui then
+	local protectedScreen = Instance.new("ScreenGui")
+	syn.protect_gui(protectedScreen)
+	protectedScreen.Parent = game:GetService("CoreGui")
+	pgui = protectedScreen
+else
+	pgui = plr:FindFirstChildOfClass("PlayerGui")
+end
+
+--// EXACT REMOTES FROM THE SOURCE SCRIPT
+local RE = ReplicatedStorage:WaitForChild("RE", 5)
+local NameRemote = RE and RE:WaitForChild("1RPNam1eTex1t", 5) or nil
+local ColorRemote = RE and RE:WaitForChild("1RPNam1eColo1r", 5) or nil
+
+--// BASE PALETTE
+local DarkBg = Color3.fromRGB(25, 25, 35)
+local DarkerBg = Color3.fromRGB(16, 16, 24)
+local TextLight = Color3.fromRGB(255, 255, 255)
+local OffText = Color3.fromRGB(225, 225, 240)
+local VerifiedBlue = Color3.fromRGB(29, 161, 242)
+
+local blur = Instance.new("BlurEffect", Lighting)
+blur.Size = 0
+
+--// DESTROY PRIOR RENDERS
+if pgui and pgui:FindFirstChild("AkazaSpammer") then
+	pgui["AkazaSpammer"]:Destroy()
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "AkazaSpammer"
+gui.Parent = pgui
+gui.IgnoreGuiInset = true
+gui.ResetOnSpawn = false
+
+--==================================================
+-- FULL RAINBOW RGB + BLUE LIGHT ENGINE
+--==================================================
+local rgbTextLabels = {}
+local rgbButtons = {}
+
+local function createRainbowColorSequence()
+	return ColorSequence.new({
+		ColorSequenceKeypoint.new(0.00, Color3.fromRGB(255, 0, 0)),
+		ColorSequenceKeypoint.new(0.17, Color3.fromRGB(255, 165, 0)),
+		ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 255, 0)),
+		ColorSequenceKeypoint.new(0.50, Color3.fromRGB(0, 255, 0)),
+		ColorSequenceKeypoint.new(0.67, Color3.fromRGB(0, 255, 255)),
+		ColorSequenceKeypoint.new(0.83, Color3.fromRGB(0, 115, 255)),
+		ColorSequenceKeypoint.new(1.00, Color3.fromRGB(255, 0, 255))
+	})
+end
+
+local function createBlueRgbSequence()
+	return ColorSequence.new({
+		ColorSequenceKeypoint.new(0.00, Color3.fromRGB(0, 140, 255)),
+		ColorSequenceKeypoint.new(0.25, Color3.fromRGB(45, 220, 255)),
+		ColorSequenceKeypoint.new(0.50, Color3.fromRGB(120, 60, 255)),
+		ColorSequenceKeypoint.new(0.75, Color3.fromRGB(0, 255, 180)),
+		ColorSequenceKeypoint.new(1.00, Color3.fromRGB(0, 140, 255))
+	})
+end
+
+local function applyRainbowGradient(targetInstance, speed, customSeq)
+	if not targetInstance then return end
+	local rotSpeed = speed or 3
+	local gradient = Instance.new("UIGradient", targetInstance)
+	gradient.Color = customSeq or createRainbowColorSequence()
+	task.spawn(function()
+		local rotation = 0
+		while targetInstance and targetInstance.Parent and gradient and gradient.Parent do
+			rotation = (rotation + rotSpeed) % 360
+			gradient.Rotation = rotation
+			task.wait(0.02)
+		end
+	end)
+	return gradient
+end
+
+local function applyRgbPanelFill(frameInstance, transparency)
+	if not frameInstance then return end
+	frameInstance.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	frameInstance.BackgroundTransparency = transparency or 0.14
+	local grad = applyRainbowGradient(frameInstance, 2, ColorSequence.new({
+		ColorSequenceKeypoint.new(0.00, Color3.fromRGB(165, 20, 45)),
+		ColorSequenceKeypoint.new(0.20, Color3.fromRGB(165, 95, 15)),
+		ColorSequenceKeypoint.new(0.40, Color3.fromRGB(25, 145, 70)),
+		ColorSequenceKeypoint.new(0.60, Color3.fromRGB(20, 115, 165)),
+		ColorSequenceKeypoint.new(0.80, Color3.fromRGB(85, 35, 165)),
+		ColorSequenceKeypoint.new(1.00, Color3.fromRGB(165, 20, 45))
+	}))
+	return grad
+end
+
+local function applyRgbText(labelInstance, speed)
+	if not labelInstance then return end
+	labelInstance.TextColor3 = Color3.fromRGB(255, 255, 255)
+	applyRainbowGradient(labelInstance, speed or 4)
+end
+
+local function createVerifiedBadge(parentFrame, posX, posY, zIndex)
+	local badge = Instance.new("Frame", parentFrame)
+	badge.Name = "VerifiedBlueTick"
+	badge.Size = UDim2.new(0, 18, 0, 18)
+	badge.Position = UDim2.new(0, posX, 0, posY)
+	badge.BackgroundColor3 = VerifiedBlue
+	badge.BorderSizePixel = 0
+	badge.ZIndex = zIndex or 30
+	Instance.new("UICorner", badge).CornerRadius = UDim.new(1, 0)
+
+	local tickStroke = Instance.new("UIStroke", badge)
+	tickStroke.Thickness = 1.6
+	tickStroke.Color = Color3.fromRGB(255, 255, 255)
+
+	local tickIcon = Instance.new("TextLabel", badge)
+	tickIcon.Size = UDim2.new(1, 0, 1, 0)
+	tickIcon.BackgroundTransparency = 1
+	tickIcon.Text = "✓"
+	tickIcon.TextColor3 = Color3.fromRGB(255, 255, 255)
+	tickIcon.Font = Enum.Font.GothamBlack
+	tickIcon.TextSize = 12
+	tickIcon.ZIndex = (zIndex or 30) + 1
+
+	return badge
+end
+
+task.spawn(function()
+	local hue = 0
+	while gui and gui.Parent do
+		local col = Color3.fromHSV(hue, 0.85, 1)
+		for _, lbl in ipairs(rgbTextLabels) do
+			if lbl and lbl.Parent then
+				lbl.TextColor3 = col
+			end
+		end
+		for _, btn in ipairs(rgbButtons) do
+			if btn and btn.Parent then
+				btn.TextColor3 = col
+			end
+		end
+		hue = (hue + 0.015) % 1
+		task.wait(0.03)
+	end
+end)
+
+--==================================================
+-- AKAZA PFP + NEON AURA / PULSE / SPARKLE EFFECTS
+--==================================================
+local function getAkazaPfp(size)
+	local uid = TARGET_USER_ID or plr.UserId
+	local thumbUrl = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(uid) .. "&w=150&h=150"
+	pcall(function()
+		local content = Players:GetUserThumbnailAsync(
+			uid,
+			Enum.ThumbnailType.HeadShot,
+			size or Enum.ThumbnailSize.Size150x150
+		)
+		if content and content ~= "" then
+			thumbUrl = content
+		end
+	end)
+	return thumbUrl
+end
+
+local function resolveCreditImage(customAssetId)
+	if customAssetId and customAssetId ~= "" and customAssetId ~= "rbxassetid://0" then
+		return customAssetId
+	end
+	return getAkazaPfp(Enum.ThumbnailSize.Size150x150)
+end
+
+local function applyPfpEffects(pfpHolder, pfpImage, isCircle, blueRgbMode)
+	local cornerRadius = isCircle and UDim.new(1, 0) or UDim.new(0, 12)
+	local gradSeq = blueRgbMode and createBlueRgbSequence() or createRainbowColorSequence()
+
+	local halo = Instance.new("Frame", pfpHolder)
+	halo.Name = "BlueLightHalo"
+	halo.AnchorPoint = Vector2.new(0.5, 0.5)
+	halo.Position = UDim2.new(0.5, 0, 0.5, 0)
+	halo.Size = UDim2.new(1, 14, 1, 14)
+	halo.BackgroundColor3 = blueRgbMode and Color3.fromRGB(0, 155, 255) or Color3.fromRGB(255, 255, 255)
+	halo.BackgroundTransparency = blueRgbMode and 0.62 or 0.78
+	halo.BorderSizePixel = 0
+	halo.ZIndex = pfpImage.ZIndex - 2
+	Instance.new("UICorner", halo).CornerRadius = cornerRadius
+	if not blueRgbMode then
+		applyRainbowGradient(halo, 3)
+	end
+
+	local aura = Instance.new("Frame", pfpHolder)
+	aura.Name = "PfpAura"
+	aura.AnchorPoint = Vector2.new(0.5, 0.5)
+	aura.Position = UDim2.new(0.5, 0, 0.5, 0)
+	aura.Size = UDim2.new(1, 6, 1, 6)
+	aura.BackgroundTransparency = 1
+	aura.ZIndex = pfpImage.ZIndex - 1
+	Instance.new("UICorner", aura).CornerRadius = cornerRadius
+
+	local auraStroke = Instance.new("UIStroke", aura)
+	auraStroke.Thickness = blueRgbMode and 3 or 2.5
+	auraStroke.Transparency = 0.15
+	applyRainbowGradient(auraStroke, 3, gradSeq)
+
+	local mainImgStroke = Instance.new("UIStroke", pfpImage)
+	mainImgStroke.Thickness = blueRgbMode and 2.6 or 2
+	applyRainbowGradient(mainImgStroke, 3, gradSeq)
+
+	local shineFrame = Instance.new("Frame", pfpImage)
+	shineFrame.Name = "ShineOverlay"
+	shineFrame.Size = UDim2.new(1, 0, 1, 0)
+	shineFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	shineFrame.BackgroundTransparency = 0.72
+	shineFrame.BorderSizePixel = 0
+	shineFrame.ZIndex = pfpImage.ZIndex + 1
+	Instance.new("UICorner", shineFrame).CornerRadius = cornerRadius
+
+	local shineGrad = Instance.new("UIGradient", shineFrame)
+	shineGrad.Rotation = 35
+	shineGrad.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0.0, Color3.fromRGB(255, 255, 255)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
+		ColorSequenceKeypoint.new(1.0, Color3.fromRGB(255, 255, 255))
+	})
+	shineGrad.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0.0, 1),
+		NumberSequenceKeypoint.new(0.42, 1),
+		NumberSequenceKeypoint.new(0.50, 0.35),
+		NumberSequenceKeypoint.new(0.58, 1),
+		NumberSequenceKeypoint.new(1.0, 1)
+	})
+
+	task.spawn(function()
+		while pfpImage and pfpImage.Parent do
+			TweenService:Create(aura, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+				Size = UDim2.new(1, 15, 1, 15)
+			}):Play()
+			TweenService:Create(auraStroke, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+				Transparency = 0.82
+			}):Play()
+			TweenService:Create(halo, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+				Size = UDim2.new(1, 20, 1, 20),
+				BackgroundTransparency = blueRgbMode and 0.82 or 0.9
+			}):Play()
+
+			shineGrad.Offset = Vector2.new(-1, 0)
+			TweenService:Create(shineGrad, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
+				Offset = Vector2.new(1, 0)
+			}):Play()
+
+			task.wait(0.85)
+			if not (pfpImage and pfpImage.Parent) then break end
+			aura.Size = UDim2.new(1, 2, 1, 2)
+			auraStroke.Transparency = 0.12
+			halo.Size = UDim2.new(1, 12, 1, 12)
+			halo.BackgroundTransparency = blueRgbMode and 0.58 or 0.76
+			task.wait(0.25)
+		end
+	end)
+
+	task.spawn(function()
+		local hue = blueRgbMode and 0.55 or 0
+		while pfpHolder and pfpHolder.Parent do
+			local dot = Instance.new("Frame", pfpHolder)
+			dot.Size = UDim2.new(0, 4, 0, 4)
+			dot.AnchorPoint = Vector2.new(0.5, 0.5)
+			local angle = math.rad(math.random(0, 360))
+			local startR = 0.48
+			dot.Position = UDim2.new(0.5 + math.cos(angle) * startR, 0, 0.5 + math.sin(angle) * startR, 0)
+			dot.BackgroundColor3 = blueRgbMode and Color3.fromHSV(0.52 + ((hue % 0.25)), 0.95, 1) or Color3.fromHSV(hue, 0.9, 1)
+			dot.BorderSizePixel = 0
+			dot.ZIndex = pfpImage.ZIndex + 2
+			Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+
+			local endR = 0.74
+			local t = TweenService:Create(dot, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Position = UDim2.new(0.5 + math.cos(angle) * endR, 0, 0.5 + math.sin(angle) * endR, 0),
+				Size = UDim2.new(0, 1, 0, 1),
+				BackgroundTransparency = 1
+			})
+			t:Play()
+			task.delay(0.72, function()
+				if dot then dot:Destroy() end
+			end)
+
+			hue = (hue + 0.12) % 1
+			task.wait(0.18)
+		end
+	end)
+end
+
+--==================================================
+-- OVERHEAD CROWN FOR CURRENT SCRIPT USER
+--==================================================
+local crownActive = false
+
+local function attachRainbowCrown(targetPlayer)
+	if not crownActive or not targetPlayer then return end
+	local userTagText = string.upper(targetPlayer.DisplayName) .. " USER"
+
+	local function applyToCharacter(char)
+		if not crownActive or not char then return end
+		local head = char:WaitForChild("Head", 10)
+		if not head then return end
+
+		local existing = head:FindFirstChild("AkazaOverheadCrown")
+		if existing then existing:Destroy() end
+
+		local billboard = Instance.new("BillboardGui")
+		billboard.Name = "AkazaOverheadCrown"
+		billboard.Adornee = head
+		billboard.Size = UDim2.new(0, 140, 0, 74)
+		billboard.StudsOffset = Vector3.new(0, 2.55, 0)
+		billboard.AlwaysOnTop = true
+		billboard.MaxDistance = 120
+		billboard.Parent = head
+
+		local holder = Instance.new("Frame")
+		holder.Name = "CrownHolder"
+		holder.Size = UDim2.new(1, 0, 1, 0)
+		holder.BackgroundTransparency = 1
+		holder.Parent = billboard
+
+		local crownIcon = Instance.new("TextLabel")
+		crownIcon.Name = "CrownIcon"
+		crownIcon.Size = UDim2.new(1, 0, 0, 42)
+		crownIcon.Position = UDim2.new(0, 0, 0, 2)
+		crownIcon.BackgroundTransparency = 1
+		crownIcon.Text = "👑"
+		crownIcon.TextScaled = true
+		crownIcon.Font = Enum.Font.GothamBlack
+		crownIcon.Parent = holder
+
+		local tagLbl = Instance.new("TextLabel")
+		tagLbl.Name = "CrownTag"
+		tagLbl.Size = UDim2.new(1, 0, 0, 20)
+		tagLbl.Position = UDim2.new(0, 0, 0, 46)
+		tagLbl.BackgroundTransparency = 1
+		tagLbl.Text = userTagText
+		tagLbl.TextColor3 = TextLight
+		tagLbl.TextStrokeTransparency = 0.2
+		tagLbl.TextStrokeColor3 = DarkerBg
+		tagLbl.Font = Enum.Font.GothamBlack
+		tagLbl.TextSize = 12
+		tagLbl.Parent = holder
+
+		local tagGrad = Instance.new("UIGradient", tagLbl)
+		tagGrad.Color = createRainbowColorSequence()
+
+		task.spawn(function()
+			local t = 0
+			while billboard and billboard.Parent and crownActive do
+				t = t + 0.06
+				billboard.StudsOffset = Vector3.new(0, 2.55 + math.sin(t) * 0.18, 0)
+				crownIcon.Rotation = math.sin(t * 0.8) * 10
+				tagGrad.Rotation = (t * 45) % 360
+				task.wait(0.03)
+			end
+		end)
+	end
+
+	if targetPlayer.Character then
+		task.spawn(applyToCharacter, targetPlayer.Character)
+	end
+
+	targetPlayer.CharacterAdded:Connect(function(newChar)
+		if crownActive then
+			task.wait(0.3)
+			applyToCharacter(newChar)
+		end
+	end)
+end
+
+--==================================================
+-- DELTA / EXECUTOR NOTIFICATION + PFP POPUP BANNER
+--==================================================
+local LOADED_BANNER_TEXT = "@@@@@@@@@@@@@@@@@@@@@@@@@@@AKAZA SPAMMER LODDED"
+local LOADED_SPAMMER_TAG = "@@@@@@@@@@@@@@@@@@@@@@SAPMMER LOADED"
+
+local function showPfpLoadedBanner(msgText)
+	local text = msgText or LOADED_BANNER_TEXT
+	local pfpUrl = getAkazaPfp(Enum.ThumbnailSize.Size150x150)
+
+	pcall(function()
+		if delta_notify then
+			delta_notify(text, LOADED_SPAMMER_TAG, 4)
+		elseif Delta and Delta.Notify then
+			Delta.Notify(text, LOADED_SPAMMER_TAG, 4)
+		end
+	end)
+	pcall(function()
+		StarterGui:SetCore("SendNotification", {
+			Title = text,
+			Text = LOADED_SPAMMER_TAG,
+			Icon = pfpUrl,
+			Duration = 4
+		})
+	end)
+	print(text)
+	print(LOADED_SPAMMER_TAG)
+
+	local oldBanner = gui:FindFirstChild("AkazaPfpBanner")
+	if oldBanner then oldBanner:Destroy() end
+
+	local banner = Instance.new("Frame", gui)
+	banner.Name = "AkazaPfpBanner"
+	banner.Size = UDim2.new(0, 325, 0, 82)
+	banner.Position = UDim2.new(0.5, -162, 0, -100)
+	banner.ZIndex = 50
+	Instance.new("UICorner", banner).CornerRadius = UDim.new(0, 15)
+	applyRgbPanelFill(banner, 0.12)
+
+	local bannerStrk = Instance.new("UIStroke", banner)
+	bannerStrk.Thickness = 2
+	applyRainbowGradient(bannerStrk, 3)
+
+	local pfpHolder = Instance.new("Frame", banner)
+	pfpHolder.Size = UDim2.new(0, 50, 0, 50)
+	pfpHolder.Position = UDim2.new(0, 11, 0.5, -25)
+	pfpHolder.BackgroundTransparency = 1
+	pfpHolder.ZIndex = 51
+
+	local pfpImg = Instance.new("ImageLabel", pfpHolder)
+	pfpImg.Size = UDim2.new(1, 0, 1, 0)
+	pfpImg.BackgroundColor3 = DarkerBg
+	pfpImg.BorderSizePixel = 0
+	pfpImg.Image = pfpUrl
+	pfpImg.ZIndex = 52
+	Instance.new("UICorner", pfpImg).CornerRadius = UDim.new(1, 0)
+
+	applyPfpEffects(pfpHolder, pfpImg, true, false)
+
+	local titleLbl = Instance.new("TextLabel", banner)
+	titleLbl.Size = UDim2.new(1, -76, 0, 20)
+	titleLbl.Position = UDim2.new(0, 70, 0, 10)
+	titleLbl.Text = text
+	titleLbl.Font = Enum.Font.GothamBlack
+	titleLbl.TextSize = 11
+	titleLbl.TextTruncate = Enum.TextTruncate.AtEnd
+	titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+	titleLbl.BackgroundTransparency = 1
+	titleLbl.ZIndex = 52
+	applyRgbText(titleLbl, 4)
+
+	local spammerTagLbl = Instance.new("TextLabel", banner)
+	spammerTagLbl.Size = UDim2.new(1, -76, 0, 16)
+	spammerTagLbl.Position = UDim2.new(0, 70, 0, 31)
+	spammerTagLbl.Text = LOADED_SPAMMER_TAG
+	spammerTagLbl.Font = Enum.Font.Code
+	spammerTagLbl.TextSize = 9
+	spammerTagLbl.TextTruncate = Enum.TextTruncate.AtEnd
+	spammerTagLbl.TextXAlignment = Enum.TextXAlignment.Left
+	spammerTagLbl.BackgroundTransparency = 1
+	spammerTagLbl.ZIndex = 52
+	applyRgbText(spammerTagLbl, 5)
+
+	local subLbl = Instance.new("TextLabel", banner)
+	subLbl.Size = UDim2.new(1, -76, 0, 16)
+	subLbl.Position = UDim2.new(0, 70, 0, 50)
+	subLbl.Text = plr.DisplayName .. " (@" .. plr.Name .. ")"
+	subLbl.Font = Enum.Font.GothamBold
+	subLbl.TextColor3 = OffText
+	subLbl.TextSize = 10
+	subLbl.TextXAlignment = Enum.TextXAlignment.Left
+	subLbl.BackgroundTransparency = 1
+	subLbl.ZIndex = 52
+
+	TweenService:Create(banner, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+		Position = UDim2.new(0.5, -162, 0, 22)
+	}):Play()
+
+	task.delay(4.5, function()
+		if banner and banner.Parent then
+			local outTween = TweenService:Create(banner, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				Position = UDim2.new(0.5, -162, 0, -100)
+			})
+			outTween:Play()
+			outTween.Completed:Wait()
+			if banner then banner:Destroy() end
+		end
+	end)
+end
+
+--==================================================
+-- ENGINE START POP-UP MODAL
+--==================================================
+local function showEngineStartPopup()
+	local oldPopup = gui:FindFirstChild("EngineStartPopup")
+	if oldPopup then oldPopup:Destroy() end
+
+	local popup = Instance.new("Frame", gui)
+	popup.Name = "EngineStartPopup"
+	popup.AnchorPoint = Vector2.new(0.5, 0.5)
+	popup.Size = UDim2.new(0, 290, 0, 108)
+	popup.Position = UDim2.new(0.5, 0, 0.35, 0)
+	popup.ZIndex = 60
+	Instance.new("UICorner", popup).CornerRadius = UDim.new(0, 16)
+	applyRgbPanelFill(popup, 0.12)
+
+	local popStrk = Instance.new("UIStroke", popup)
+	popStrk.Thickness = 2.5
+	applyRainbowGradient(popStrk, 3)
+
+	local popScale = Instance.new("UIScale", popup)
+	popScale.Scale = 0.5
+
+	local pfpHolder = Instance.new("Frame", popup)
+	pfpHolder.Size = UDim2.new(0, 56, 0, 56)
+	pfpHolder.Position = UDim2.new(0, 16, 0.5, -28)
+	pfpHolder.BackgroundTransparency = 1
+	pfpHolder.ZIndex = 61
+
+	local pfpImg = Instance.new("ImageLabel", pfpHolder)
+	pfpImg.Size = UDim2.new(1, 0, 1, 0)
+	pfpImg.BackgroundColor3 = DarkerBg
+	pfpImg.BorderSizePixel = 0
+	pfpImg.Image = getAkazaPfp(Enum.ThumbnailSize.Size150x150)
+	pfpImg.ZIndex = 62
+	Instance.new("UICorner", pfpImg).CornerRadius = UDim.new(1, 0)
+
+	applyPfpEffects(pfpHolder, pfpImg, true, false)
+
+	local crownBadge = Instance.new("TextLabel", popup)
+	crownBadge.Size = UDim2.new(1, -92, 0, 22)
+	crownBadge.Position = UDim2.new(0, 82, 0, 16)
+	crownBadge.Text = "👑 ENGINE STARTED!"
+	crownBadge.Font = Enum.Font.GothamBlack
+	crownBadge.TextSize = 15
+	crownBadge.TextXAlignment = Enum.TextXAlignment.Left
+	crownBadge.BackgroundTransparency = 1
+	crownBadge.ZIndex = 62
+	applyRgbText(crownBadge, 4)
+
+	local subInfo = Instance.new("TextLabel", popup)
+	subInfo.Size = UDim2.new(1, -92, 0, 20)
+	subInfo.Position = UDim2.new(0, 82, 0, 40)
+	subInfo.Text = "Crown Equipped • " .. string.upper(plr.DisplayName) .. " USER"
+	subInfo.Font = Enum.Font.GothamBold
+	subInfo.TextColor3 = OffText
+	subInfo.TextSize = 11
+	subInfo.TextXAlignment = Enum.TextXAlignment.Left
+	subInfo.BackgroundTransparency = 1
+	subInfo.ZIndex = 62
+
+	local userInfo = Instance.new("TextLabel", popup)
+	userInfo.Size = UDim2.new(1, -92, 0, 18)
+	userInfo.Position = UDim2.new(0, 82, 0, 62)
+	userInfo.Text = plr.DisplayName .. " (@" .. plr.Name .. ")"
+	userInfo.Font = Enum.Font.Code
+	userInfo.TextColor3 = TextLight
+	userInfo.TextSize = 10
+	userInfo.TextXAlignment = Enum.TextXAlignment.Left
+	userInfo.BackgroundTransparency = 1
+	userInfo.ZIndex = 62
+
+	TweenService:Create(popScale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+		Scale = 1
+	}):Play()
+
+	task.delay(2.6, function()
+		if popup and pop
